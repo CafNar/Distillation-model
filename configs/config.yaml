@@ -1,0 +1,50 @@
+# DisDepth Configuration for Relative Depth
+# Teacher: Depth Anything V2 Small
+# Student: EfficientNet-Lite4
+# Output: 256x256 relative depth
+
+data:
+  data_dir: '/path/to/kitti/'
+  height: 256
+  width: 256
+  num_workers: 4
+
+teacher:
+  encoder: 'vits'  # Depth Anything V2 Small
+  pretrained: true
+
+student:
+  backbone_name: 'efficientnet_lite4'
+  pretrained: true
+  decoder_channels: [128, 64, 32, 16]
+
+stage1:
+  epochs: 10
+  batch_size: 8
+  learning_rate: 1e-4
+  weight_decay: 1e-5
+
+stage2:
+  epochs: 50
+  batch_size: 16
+  learning_rate: 1e-4
+  weight_decay: 1e-5
+  grad_clip: 1.0
+  kd_weight: 0.5      # Weight for feature-level KD
+  out_kd_weight: 0.3  # Weight for output-level KD
+
+loss:
+  silog_weight: 1.0
+  grad_weight: 0.5
+  kd_reduction: 4
+
+checkpoint:
+  checkpoint_dir: './checkpoints_disdepth'
+  save_every: 5
+
+logging:
+  log_dir: './logs_disdepth'
+  log_interval: 10
+  visualize_every: 5
+
+stage1_checkpoint: './checkpoints_disdepth/stage1_best.pth'
